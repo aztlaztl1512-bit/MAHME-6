@@ -17,10 +17,14 @@
         body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); display: flex; justify-content: center; padding: 20px; line-height: 1.7; color: #333; }
         .quiz-card { background: var(--white); width: 100%; max-width: 950px; border-radius: 25px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); border-top: 15px solid var(--primary); padding: 30px; position: relative; }
         .header { text-align: center; border-bottom: 2px solid #eee; margin-bottom: 25px; padding-bottom: 15px; }
-        .teacher-sig { color: var(--primary); font-weight: bold; font-size: 1.5rem; margin: 0; }
         
-        .timer-container { position: sticky; top: 10px; background: var(--wrong); color: white; padding: 8px 25px; border-radius: 50px; font-weight: bold; font-size: 1.1rem; display: inline-block; margin-bottom: 20px; z-index: 100; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .info-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; position: sticky; top: 10px; z-index: 1000; }
+        .student-badge { background: #e8eaf6; color: var(--primary); padding: 10px 20px; border-radius: 50px; font-weight: bold; border: 2px solid var(--primary); font-size: 1rem; }
         
+        .timer-container { background: var(--wrong); color: white; padding: 8px 25px; border-radius: 50px; font-weight: bold; font-size: 1.1rem; display: inline-block; box-shadow: 0 4px 10px rgba(0,0,0,0.2); transition: all 0.3s ease; }
+        .timer-pulse { animation: pulse-animation 0.6s infinite alternate; transform: scale(1.1); }
+        @keyframes pulse-animation { from { transform: scale(1.1); } to { transform: scale(1.25); } }
+
         .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0; }
         .option { padding: 18px; border: 2px solid #f0f0f0; border-radius: 15px; cursor: pointer; transition: 0.3s; font-weight: bold; background: #fafafa; font-size: 1.1rem; text-align: center; }
         .option:hover { border-color: var(--primary); background: #f0f4ff; transform: translateY(-2px); }
@@ -28,7 +32,7 @@
         .correct-opt { background: var(--correct) !important; color: white; border-color: var(--correct) !important; }
         .wrong-opt { background: var(--wrong) !important; color: white; border-color: var(--wrong) !important; }
         
-        .feedback-box { margin-top: 20px; padding: 20px; border-radius: 15px; background: #fffde7; border-right: 8px solid var(--accent); display: none; font-size: 1.05rem; }
+        .feedback-box { margin-top: 20px; padding: 25px; border-radius: 15px; background: #fffde7; border-right: 10px solid var(--accent); display: none; font-size: 1.1rem; }
         .btn { background: var(--secondary); color: white; padding: 16px 45px; border: none; border-radius: 12px; cursor: pointer; font-size: 1.2rem; font-weight: bold; transition: 0.3s; }
         .btn:hover { background: var(--primary); transform: scale(1.02); }
         
@@ -49,16 +53,17 @@
     </div>
 
     <div id="start-page" style="text-align: center;">
-        <p style="font-size: 1.2rem; margin-bottom: 20px;">⏱️ 45 ثانية لكل سؤال | 📊 ملخص مراجعة ختامي | 💡 تحليل منطقي عميق</p>
-        <input type="text" id="studentNameInput" placeholder="أدخل اسمك الثلاثي" style="width: 75%; padding: 15px; border-radius: 10px; border: 2px solid #ccc; text-align: center; font-size: 1.1rem; margin-bottom: 20px;">
+        <p style="font-size: 1.2rem; margin-bottom: 20px;">⏱️ 45 ثانية لكل سؤال | 🔀 خلط عشوائي كامل | 💡 تحليل منطقي موسع</p>
+        <input type="text" id="studentNameInput" placeholder="أدخل اسمك الثلاثي لبدء التحدي..." style="width: 75%; padding: 15px; border-radius: 10px; border: 2px solid #ccc; text-align: center; font-size: 1.1rem; margin-bottom: 20px;">
         <br><button class="btn" onclick="startQuizAction()">ابدأ الاختبار 🚀</button>
     </div>
 
     <div id="quiz-page" class="hidden">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-            <div id="progress-text" style="font-weight: bold; color: var(--primary);"></div>
-            <div class="timer-container">⏳ المتبقي: <span id="timer-val">45</span> ثانية</div>
+        <div class="info-bar">
+            <div id="current-student-display" class="student-badge"></div>
+            <div id="timer-box" class="timer-container">⏳ المتبقي: <span id="timer-val">45</span> ثانية</div>
         </div>
+        <div id="progress-text" style="font-weight: bold; color: var(--primary); margin-bottom: 10px;"></div>
         <div id="question-display" style="font-size: 1.8rem; text-align: center; margin: 25px 0; font-weight: 800; color: var(--primary); background: #f9f9f9; padding: 25px; border-radius: 20px; border: 1px solid #eee;"></div>
         <div id="options-container" class="options-grid"></div>
         <div id="feedback-display" class="feedback-box"></div>
@@ -69,10 +74,9 @@
 
     <div id="result-page" class="hidden">
         <div style="text-align: center; padding: 30px; background: #e8eaf6; border-radius: 20px; border: 3px solid var(--primary); margin-bottom: 30px;">
-            <h2 id="score-display" style="color: var(--primary); margin:0; font-size: 2.5rem;"></h2>
-            <p id="student-greeting" style="font-size: 1.2rem; margin-top:10px;"></p>
+            <h1 id="score-display" style="color: var(--primary); margin:0; font-size: 3rem;"></h1>
+            <h2 id="final-student-name" style="color: var(--secondary); margin-top: 15px;"></h2>
         </div>
-        <h3 style="color: var(--secondary); border-right: 5px solid var(--accent); padding-right: 15px;">📊 تقرير المراجعة والتحليل المنطقي:</h3>
         <table class="result-table">
             <thead>
                 <tr>
@@ -86,84 +90,96 @@
         </table>
         <div style="text-align: center; margin-top: 40px;">
             <p style="font-weight: bold; color: var(--primary);">✨ أ / عبد العزيز الفيفي - ثانوية الأمير عبدالمجيد 🎓</p>
-            <button class="btn" onclick="location.reload()">إعادة الاختبار</button>
+            <button class="btn" onclick="location.reload()">إعادة الاختبار 🔀</button>
         </div>
     </div>
 </div>
 
 <script>
-    // حماية الحقوق
     (function protect() {
         const teacher = "عبد العزيز الفيفي";
         setInterval(() => {
             const auth = document.getElementById('author-name');
             if (!auth || !auth.innerText.includes(teacher)) {
-                document.getElementById('main-body').innerHTML = '<div class="locked"><h1>⚠️ خرق حماية الملكية</h1><p>هذا العمل مسجل باسم الأستاذ عبدالعزيز الفيفي.</p></div>';
+                document.getElementById('main-body').innerHTML = '<div class="locked"><h1>⚠️ خرق حماية الملكية</h1><p>هذا العمل ملك للأستاذ عبدالعزيز الفيفي.</p></div>';
             }
-        }, 2000);
+        }, 3000);
     })();
 
     const questionsPool = [
-        {q: "نظير : عكس", c: "زوج : بعل", a: ["رجل : كهل", "صلب : قوي", "زوج : بعل", "سما : سمو"], r: "<b>التحليل المنطقي:</b> علاقة ترادف؛ النظير هو المقابل أو المساوي في المعنى (في سياق المقابلة العكسية)، والزوج هو البعل. بقية الخيارات تمثل تدرجاً أو اشتقاقاً." },
-        {q: "حديد : صلب", c: "سيل : جارف", a: ["كرم : سخاء", "نور : شمس", "بناء : تشييد", "سيل : جارف"], r: "<b>التحليل المنطقي:</b> علاقة الصفة الملازمة؛ الحديد يتصف بالقوة والصلابة كطبيعة فيه، والسيل يتصف بكونه جارفاً في طبيعته." },
-        {q: "حرب : ضروس", c: "جبل : شاهق", a: ["جبل : شاهق", "بكاء : نشيج", "فل : ياسمين", "معركة : سلاح"], r: "<b>التحليل المنطقي:</b> علاقة صفة ملازمة شديدة؛ الحرب توصف بالضروس (الشديدة)، والجبل يوصف بالشاهق (عالي الارتفاع)." },
-        {q: "غزال : حيوانات", c: "صقر : طيور", a: ["أسد : أرنب", "صقر : طيور", "خروف : سباع", "شجر : نخيل"], r: "<b>التحليل المنطقي:</b> علاقة (نوع من)؛ الغزال نوع من الحيوانات، والصقر نوع من الطيور." },
-        {q: "كذوب : حقيقة", c: "لؤم : إحسان", a: ["سفيه : جنون", "نوم : قيام", "شجاع : جرأة", "لؤم : إحسان"], r: "<b>التحليل المنطقي:</b> علاقة تضاد وانعدام؛ الكذوب تنعدم عنده الحقيقة، واللؤم ينعدم معه الإحسان." },
-        {q: "مد : جزر", c: "كريم : بخيل", a: ["شمس : قمر", "كريم : بخيل", "قصير : طويل", "محيط : بحر"], r: "<b>التحليل المنطقي:</b> علاقة تضاد وتعاقب طبيعي؛ المد عكسه الجزر وهما ظاهرتان متعاقبتان، والكريم عكس البخيل وهما صفتان متضادتان." },
-        {q: "أتقياء : تقي", c: "أوفياء : وفي", a: ["كبرياء : كبير", "أوفياء : وفي", "كذب : كذاب", "شاعر : شعراء"], r: "<b>التحليل المنطقي:</b> علاقة (الجمع ومفرده)؛ أتقياء جمع تقي، وأوفياء جمع وفي." },
-        {q: "إنارة : مصباح", c: "صوت : مذياع", a: ["صوت : مذياع", "شمس : شعاع", "ذئب : حراسة", "شجر : إشعال"], r: "<b>التحليل المنطقي:</b> علاقة مصدرية؛ الإنارة تصدر من المصباح، والصوت يصدر من المذياع." },
-        {q: "سيارة : موقف", c: "سفن : مرسى", a: ["قطار : سكة", "سفن : مرسى", "طائرة : مدرج", "سفر : طائرة"], r: "<b>التحليل المنطقي:</b> علاقة مكانية مخصصة للوقوف؛ السيارة تقف في الموقف، والسفن تقف في المرسى." },
-        {q: "ذرية : عائلة", c: "فروع : شجرة", a: ["فروع : شجرة", "أدب : شعر", "قطة : هرة", "مطبخ : طنجرة"], r: "<b>التحليل المنطقي:</b> علاقة (جزء من كل)؛ الذرية جزء من العائلة، والفروع جزء من الشجرة." },
-        {q: "سيف : صارم", c: "ثابت : جنان", a: ["ثابت : جنان", "طفل : شاب", "عسل : نقي", "نفس : نفس"], r: "<b>التحليل المنطقي:</b> علاقة صفة بأسماء الشيء؛ الصارم من أسماء السيف، والثبات من صفات الجنان (القلب)." },
-        {q: "الغني : الثري", c: "الفقير : المعدم", a: ["صراحة : احترام", "ذهاب : إياب", "الفقير : المعدم", "رجل : امرأة"], r: "<b>التحليل المنطقي:</b> علاقة ترادف؛ الغني هو الثري، والفقير هو المعدم." },
-        {q: "تمر : بلح", c: "كلب : جرو", a: ["مقص : منجل", "خريف : شتاء", "رجب : شعبان", "كلب : جرو"], r: "<b>التحليل المنطقي:</b> علاقة تدرج ومرحلية؛ البلح يصبح تمراً، والجرو يصبح كلباً." },
-        {q: "نشيج : بكاء", c: "فل : ياسمين", a: ["صمت : كلام", "فل : ياسمين", "جبل : شاهق", "معركة : قتال"], r: "<b>التحليل المنطقي:</b> علاقة (نوع من الفئة)؛ النشيج نوع من البكاء، والفل نوع من الياسمين." },
-        {q: "طائرة : مدرج", c: "سفن : مرسى", a: ["شجرة : ظل", "دواء : صيدلية", "موقف : سيارة", "سفن : مرسى"], r: "<b>التحليل المنطقي:</b> علاقة مكانية مخصصة؛ الطائرة تتحرك/تقف في المدرج، والسفن في المرسى." },
-        {q: "ضحى : نهار", c: "جناح : طير", a: ["جناح : طير", "شمس : ليل", "شهيق : زفير", "نجم : سماء"], r: "<b>التحليل المنطقي:</b> علاقة جزء من كل؛ الضحى جزء من الوقت في النهار، والجناح جزء من جسم الطير." },
-        {q: "عجيب : غريب", c: "سأم : تكرار", a: ["سأم : تكرار", "طيران : دجاج", "كسل : شباب", "غول : أسد"], r: "<b>التحليل المنطقي:</b> علاقة ترادف؛ العجيب هو الغريب، والسأم قد ينتج عن التكرار." },
-        {q: "أفعى : فحيح", c: "شجر : حفيف", a: ["شجر : حفيف", "ثعبان : لسع", "ذباب : هدير", "جمل : نهيق"], r: "<b>التحليل المنطقي:</b> علاقة الكائن وصوته؛ الفحيح صوت الأفعى، والحفيف صوت أوراق الشجر." },
-        {q: "إهمال : إخفاق", c: "تسويف : تراكم", a: ["علامة : تمييز", "لوم : شوم", "إنصاف : ترو", "تسويف : تراكم"], r: "<b>التحليل المنطقي:</b> علاقة سبب ونتيجة؛ الإهمال يؤدي للإخفاق، والتسويف يؤدي لتراكم المهام." },
-        {q: "قافلة : بعير", c: "قطيع : فيل", a: ["قطيع : فيل", "طائرة : مطار", "وكر : ثعلب", "صحراء : جمل"], r: "<b>التحليل المنطقي:</b> علاقة جماعة الشيء؛ القافلة مكونة من الإبل (البعير)، والقطيع مكون من الأفيال." },
-        {q: "مستشفى : جناح", c: "أرض : جبال", a: ["بنك : نقود", "أرض : جبال", "صف : طالب", "منزل : بيت"], r: "<b>التحليل المنطقي:</b> علاقة جزء من كل؛ الجناح قسم في المستشفى، والجبال جزء من تضاريس الأرض." },
-        {q: "تفويض : توكيل", c: "طلب : نداء", a: ["مدير : إدارة", "طلب : نداء", "شك : غيرة", "دراسة : مدرسة"], r: "<b>التحليل المنطقي:</b> علاقة ترادف وظيفي؛ التفويض هو التوكيل بالقيام بالمهام." },
-        {q: "المال : البنون", c: "الماء : حياة", a: ["عطر : كحل", "الماء : حياة", "غترة : رأس", "عطر : ورد"], r: "<b>التحليل المنطقي:</b> علاقة اقتران قرآني (زينة الحياة الدنيا)؛ المال والبنون، وكذلك الماء أساس الحياة." },
-        {q: "بدن : ثوب", c: "تقوى : روح", a: ["علم : نور", "تقوى : روح", "إيمان : جنة", "قلادة : عنق"], r: "<b>التحليل المنطقي:</b> علاقة غطاء؛ الثوب يستر البدن، والتقوى تستر الروح (لباس التقوى)." },
-        {q: "كتب : دفاتر", c: "جريدة : صحيفة", a: ["طوب : رخام", "أب : أخ", "جريدة : صحيفة", "مجلة : سلسلة"], r: "<b>التحليل المنطقي:</b> علاقة فئة واحدة أو ترادف؛ الكتب والدفاتر فئة مقتنيات مكتبية، والجريدة والصحيفة ترادف." }
+        {q: "نظير : عكس", c: "زوج : بعل", a: ["رجل : كهل", "صلب : قوي", "زوج : بعل", "سما : سمو"], r: "علاقة ترادف؛ النظير هو المقابل أو المساوي في المعنى، والزوج هو البعل." },
+        {q: "حديد : صلب", c: "سيل : جارف", a: ["كرم : سخاء", "نور : شمس", "بناء : تشييد", "سيل : جارف"], r: "علاقة الصفة الملازمة؛ الحديد يتصف بالقوة والصلابة، والسيل يتصف بكونه جارفاً." },
+        {q: "حرب : ضروس", c: "جبل : شاهق", a: ["جبل : شاهق", "بكاء : نشيج", "فل : ياسمين", "معركة : سلاح"], r: "علاقة صفة ملازمة شديدة؛ الحرب توصف بالضروس (الشديدة)، والجبل يوصف بالشاهق." },
+        {q: "غزال : حيوانات", c: "صقر : طيور", a: ["أسد : أرنب", "صقر : طيور", "خروف : سباع", "شجر : نخيل"], r: "علاقة (نوع من)؛ الغزال نوع من الحيوانات، والصقر نوع من الطيور." },
+        {q: "كذوب : حقيقة", c: "لؤم : إحسان", a: ["سفيه : جنون", "نوم : قيام", "شجاع : جرأة", "لؤم : إحسان"], r: "علاقة تضاد وانعدام؛ الكذوب تنعدم عنده الحقيقة، واللؤم ينعدم معه الإحسان." },
+        {q: "مد : جزر", c: "كريم : بخيل", a: ["شمس : قمر", "كريم : بخيل", "قصير : طويل", "محيط : بحر"], r: "علاقة تضاد وتعاقب؛ المد عكسه الجزر وهما ظاهرتان متعاقبتان، والكريم عكس البخيل." },
+        {q: "أتقياء : تقي", c: "أوفياء : وفي", a: ["كبرياء : كبير", "أوفياء : وفي", "كذب : كذاب", "شاعر : شعراء"], r: "علاقة الجمع ومفرده؛ أتقياء جمع تقي، وأوفياء جمع وفي." },
+        {q: "إنارة : مصباح", c: "صوت : مذياع", a: ["صوت : مذياع", "شمس : شعاع", "ذئب : حراسة", "شجر : إشعال"], r: "علاقة مصدرية؛ الإنارة تصدر من المصباح، والصوت يصدر من المذياع." },
+        {q: "سيارة : موقف", c: "سفن : مرسى", a: ["قطار : سكة", "سفن : مرسى", "طائرة : مدرج", "سفر : طائرة"], r: "علاقة مكانية مخصصة للوقوف؛ السيارة تقف في الموقف، والسفن تقف في المرسى." },
+        {q: "ذرية : عائلة", c: "فروع : شجرة", a: ["فروع : شجرة", "أدب : شعر", "قطة : هرة", "مطبخ : طنجرة"], r: "علاقة جزء من كل؛ الذرية جزء من العائلة، والفروع جزء من الشجرة." },
+        {q: "سيف : صارم", c: "ثابت : جنان", a: ["ثابت : جنان", "طفل : شاب", "عسل : نقي", "نفس : نفس"], r: "علاقة صفة؛ الصارم من صفات السيف، والثبات من صفات الجنان (القلب)." },
+        {q: "الغني : الثري", c: "الفقير : المعدم", a: ["صراحة : احترام", "ذهاب : إياب", "الفقير : المعدم", "رجل : امرأة"], r: "علاقة ترادف؛ الغني هو الثري، والفقير هو المعدم." },
+        {q: "تمر : بلح", c: "كلب : جرو", a: ["مقص : منجل", "خريف : شتاء", "رجب : شعبان", "كلب : جرو"], r: "علاقة تدرج ومرحلية؛ البلح يصبح تمراً، والجرو يصبح كلباً." },
+        {q: "نشيج : بكاء", c: "فل : ياسمين", a: ["صمت : كلام", "فل : ياسمين", "جبل : شاهق", "معركة : قتال"], r: "علاقة نوع من الفئة؛ النشيج نوع من البكاء، والفل نوع من الياسمين." },
+        {q: "طائرة : مدرج", c: "سفن : مرسى", a: ["شجرة : ظل", "دواء : صيدلية", "موقف : سيارة", "سفن : مرسى"], r: "علاقة مكانية مخصصة؛ الطائرة تتحرك/تقف في المدرج، والسفن في المرسى." },
+        {q: "ضحى : نهار", c: "جناح : طير", a: ["جناح : طير", "شمس : ليل", "شهيق : زفير", "نجم : سماء"], r: "علاقة جزء من كل؛ الضحى جزء من الوقت في النهار، والجناح جزء من جسم الطير." },
+        {q: "عجيب : غريب", c: "سأم : تكرار", a: ["سأم : تكرار", "طيران : دجاج", "كسل : شباب", "غول : أسد"], r: "علاقة ترادف؛ العجيب هو الغريب." },
+        {q: "أفعى : فحيح", c: "شجر : حفيف", a: ["شجر : حفيف", "ثعبان : لسع", "ذباب : هدير", "جمل : نهيق"], r: "علاقة الكائن وصوته؛ الفحيح صوت الأفعى، والحفيف صوت أوراق الشجر." },
+        {q: "إهمال : إخفاق", c: "تسويف : تراكم", a: ["علامة : تمييز", "لوم : شوم", "إنصاف : ترو", "تسويف : تراكم"], r: "علاقة سبب ونتيجة؛ الإهمال يؤدي للإخفاق، والتسويف يؤدي لتراكم المهام." },
+        {q: "قافلة : بعير", c: "قطيع : فيل", a: ["قطيع : فيل", "طائرة : مطار", "وكر : ثعلب", "صحراء : جمل"], r: "علاقة جماعة الشيء؛ القافلة مكونة من البعير، والقطيع مكون من الأفيال." },
+        {q: "مستشفى : جناح", c: "أرض : جبال", a: ["بنك : نقود", "أرض : جبال", "صف : طالب", "منزل : بيت"], r: "علاقة جزء من كل؛ الجناح قسم في المستشفى، والجبال جزء من تضاريس الأرض." },
+        {q: "تفويض : توكيل", c: "طلب : نداء", a: ["مدير : إدارة", "طلب : نداء", "شك : غيرة", "دراسة : مدرسة"], r: "علاقة ترادف؛ التفويض هو التوكيل." },
+        {q: "المال : البنون", c: "الماء : حياة", a: ["عطر : كحل", "الماء : حياة", "غترة : رأس", "عطر : ورد"], r: "علاقة اقتران؛ المال والبنون زينة الحياة، والماء أساس الحياة." },
+        {q: "بدن : ثوب", c: "تقوى : روح", a: ["علم : نور", "تقوى : روح", "إيمان : جنة", "قلادة : عنق"], r: "علاقة غطاء؛ الثوب يستر البدن، والتقوى تستر الروح." },
+        {q: "كتب : دفاتر", c: "جريدة : صحيفة", a: ["طوب : رخام", "أب : أخ", "جريدة : صحيفة", "مجلة : سلسلة"], r: "علاقة فئة واحدة أو ترادف؛ الجريدة والصحيفة ترادف. ✨ أ / عبد العزيز الفيفي 🎓" }
     ];
 
-    let currentIdx = 0, score = 0, timer, timeLeft = 45, logs = [];
+    let currentIdx = 0, score = 0, timer, timeLeft = 45, logs = [], activeQs = [], sName = "";
+
+    function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
 
     function startQuizAction() {
-        const name = document.getElementById('studentNameInput').value;
-        if (!name.trim()) { alert("يرجى كتابة الاسم الثلاثي"); return; }
+        sName = document.getElementById('studentNameInput').value;
+        if (!sName.trim()) { alert("يرجى إدخال الاسم الثلاثي"); return; }
+        activeQs = shuffle([...questionsPool]); // خلط الأسئلة
         document.getElementById('start-page').classList.add('hidden');
         document.getElementById('quiz-page').classList.remove('hidden');
-        document.getElementById('student-greeting').innerText = "بالتوفيق يا بطل: " + name;
+        document.getElementById('current-student-display').innerText = "المتحدي: " + sName;
         loadQuestion();
     }
 
     function startTimer() {
         clearInterval(timer);
         timeLeft = 45;
-        document.getElementById('timer-val').innerText = timeLeft;
+        const tBox = document.getElementById('timer-box');
+        const tVal = document.getElementById('timer-val');
+        tBox.classList.remove('timer-pulse');
+        tVal.innerText = timeLeft;
         timer = setInterval(() => {
             timeLeft--;
-            document.getElementById('timer-val').innerText = timeLeft;
+            tVal.innerText = timeLeft;
+            if (timeLeft <= 5) tBox.classList.add('timer-pulse');
             if (timeLeft <= 0) { clearInterval(timer); handleAns(null, null); }
         }, 1000);
     }
 
     function loadQuestion() {
-        if (currentIdx >= questionsPool.length) { endQuiz(); return; }
-        const q = questionsPool[currentIdx];
-        document.getElementById('progress-text').innerText = `سؤال ${currentIdx + 1} من ${questionsPool.length}`;
+        if (currentIdx >= activeQs.length) { endQuiz(); return; }
+        const q = activeQs[currentIdx];
+        document.getElementById('progress-text').innerText = `سؤال ${currentIdx + 1} من ${activeQs.length}`;
         document.getElementById('question-display').innerText = q.q;
         document.getElementById('feedback-display').style.display = 'none';
         document.getElementById('next-btn').classList.add('hidden');
         
         const box = document.getElementById('options-container');
         box.innerHTML = '';
-        [...q.a].sort(() => Math.random() - 0.5).forEach(opt => {
+        shuffle([...q.a]).forEach(opt => {
             const div = document.createElement('div');
             div.className = 'option';
             div.innerText = opt;
@@ -175,7 +191,8 @@
 
     function handleAns(sel, el) {
         clearInterval(timer);
-        const q = questionsPool[currentIdx];
+        document.getElementById('timer-box').classList.remove('timer-pulse');
+        const q = activeQs[currentIdx];
         const opts = document.querySelectorAll('.option');
         opts.forEach(o => o.onclick = null);
 
@@ -190,7 +207,7 @@
 
         const fb = document.getElementById('feedback-display');
         fb.style.display = 'block';
-        fb.innerHTML = `${q.r}<br><br><small>✨ أ / عبد العزيز الفيفي - ثانوية الأمير عبدالمجيد 🎓</small>`;
+        fb.innerHTML = `<strong>💡 التحليل المنطقي:</strong> ${q.r}<br><br><small>✨ أ / عبد العزيز الفيفي - ثانوية الأمير عبدالمجيد 🎓</small>`;
         document.getElementById('next-btn').classList.remove('hidden');
         logs.push({ q: q.q, user: sel || "انتهى الوقت ⏰", correct: q.c, r: q.r });
     }
@@ -203,7 +220,8 @@
     function endQuiz() {
         document.getElementById('quiz-page').classList.add('hidden');
         document.getElementById('result-page').classList.remove('hidden');
-        document.getElementById('score-display').innerText = `نتيجتك: ${score} من ${questionsPool.length}`;
+        document.getElementById('score-display').innerText = `${score} / ${activeQs.length}`;
+        document.getElementById('final-student-name').innerText = `المتحدي: ${sName}`;
         const tbody = document.getElementById('summary-body');
         logs.forEach(l => {
             tbody.innerHTML += `<tr><td>${l.q}</td><td style="color:${l.user === l.correct ? 'green':'red'}">${l.user}</td><td style="color:green; font-weight:bold">${l.correct}</td><td style="text-align:right">${l.r}</td></tr>`;
